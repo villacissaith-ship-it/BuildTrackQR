@@ -1,0 +1,67 @@
+=========================================================
+BuildTrack Solution - Sistema Automatizado de Control de
+Asistencia mediante Codigo QR
+=========================================================
+
+CONTENIDO DEL PROYECTO
+-----------------------
+- CapaEntidades  -> Clases: Empleado, Asistencia, Usuario
+- CapaDatos      -> Conexion a SQL Server + acceso a datos (ADO.NET)
+- CapaLogica     -> Reglas de negocio + generacion/lectura de QR
+- Presentacion   -> Proyecto WinForms (FrmLogin, FrmPrincipal,
+                     FrmEmpleados, FrmRegistroAsistencia, FrmReportes)
+- Scripts        -> BuildTrackDB.sql (script de la base de datos)
+
+PASOS PARA CONFIGURARLO EN VISUAL STUDIO
+-----------------------------------------
+1. Abre "BuildTrackQR.sln" con Visual Studio 2022.
+
+2. Ejecuta el script "Scripts/BuildTrackDB.sql" en SQL Server
+   Management Studio (SSMS) conectado a tu instancia
+   THEVICTOROG\SQLEXPRESS. Esto crea la base BuildTrackDB
+   con sus tablas y datos de prueba (incluye el usuario
+   admin / admin123 para el login).
+
+3. Si tu instancia de SQL Server tiene otro nombre, cambia la
+   cadena de conexion en:
+   CapaDatos/Conexion.cs (linea de "Data Source=...")
+
+4. Restaura los paquetes NuGet (Visual Studio lo hace solo al
+   compilar, o clic derecho en la solucion > "Restaurar paquetes
+   NuGet"). Los paquetes usados son:
+   - System.Data.SqlClient   (CapaDatos)
+   - QRCoder                 (CapaLogica, genera el QR)
+   - ZXing.Net                (CapaLogica, lee/decodifica el QR)
+   - AForge.Video / AForge.Video.DirectShow (Presentacion, camara web)
+
+5. Marca "Presentacion" como proyecto de inicio (clic derecho >
+   "Establecer como proyecto de inicio") y presiona F5.
+
+6. Inicia sesion con usuario "admin" y contrasena "admin123".
+
+COMO FUNCIONA
+-------------
+1. En el menu "Empleados" registras a un trabajador. Al guardarlo,
+   el sistema genera automaticamente un codigo unico (CodigoQR)
+   que se guarda en la base de datos.
+2. Con el boton "Generar / Ver QR" puedes visualizar y exportar
+   la imagen PNG del QR de ese empleado (para imprimirla o
+   enviarsela).
+3. En "Registro de Asistencia" se activa la camara web: cuando
+   detecta un QR valido, registra automaticamente la ENTRADA si
+   es la primera lectura del dia, o la SALIDA si ya existia una
+   entrada abierta. Tambien puedes cargar una imagen del QR desde
+   archivo si no tienes camara disponible.
+4. En "Reportes" puedes consultar las asistencias registradas
+   por fecha.
+
+NOTAS IMPORTANTES
+------------------
+- Si tu equipo no tiene camara, usa el boton "Cargar imagen QR"
+  para probar el registro de asistencia con una imagen PNG del
+  QR generado en el modulo de Empleados.
+- El proyecto usa .NET 8 (net8.0-windows). Si tu Visual Studio no
+  tiene el SDK de .NET 8, instalalo desde el Instalador de Visual
+  Studio (carga de trabajo ".NET desktop development").
+- La logica de entrada/salida esta en CapaLogica/AsistenciaLogica.cs,
+  metodo ProcesarLecturaQR.
